@@ -25,7 +25,7 @@ footer{padding:27px 0;color:#9e98ad;font-size:10px}.foot{display:flex;align-item
 <header><div class="wrap nav">
 <a class="brand" href="#home"><div class="monogram">B</div><div><strong>BANAGARAN</strong><small>ARCHITECTURE &amp; DESIGN</small></div></a>
 <nav class="navlinks" id="navlinks"><a class="active" href="#home">صفحه اصلی</a><a href="#projects">نمونه‌کارها</a><a href="#services">خدمات ما</a><a href="#about">درباره ما</a><a href="#contact">تماس با ما</a></nav>
-<div class="navright"><span>با ما، رویاهایتان را بسازید...</span><span>│</span><span>☾</span><span class="spark">✦</span></div><button class="menu" id="menu" aria-label="منو">☰</button>
+<div class="navright"><span>با ما، رویاهایتان را بسازید...</span><span>│</span><span>☾</span><span class="spark">✦</span></div><div style="display:flex;align-items:center;gap:8px"><button id="musicButton" type="button" aria-label="قطع موسیقی" title="قطع موسیقی" style="width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(177,145,255,.48);border-radius:50%;background:rgba(18,15,34,.9);color:#d8c5ff;cursor:pointer;font-size:15px;flex:0 0 auto">♫</button><button class="menu" id="menu" aria-label="منو">☰</button></div>
 </div></header>
 <main>
 <section class="wrap hero" id="home">
@@ -61,39 +61,53 @@ document.getElementById('consultForm').addEventListener('submit',e=>{
 });
 </script>
 
-<!-- BANAGARAN background music: autoplay + infinite repeat -->
+<!-- BANAGARAN background music -->
 <audio id="bgMusic" autoplay loop preload="auto" playsinline>
   <source src="https://raw.githubusercontent.com/mossioo1/Mossio_0c/main/assets/audio/the_mountain-cinematic-ambient-158054.mp3" type="audio/mpeg">
 </audio>
 <script>
 (()=> {
   const audio=document.getElementById('bgMusic');
-  if(!audio)return;
+  const button=document.getElementById('musicButton');
+  if(!audio||!button)return;
   audio.loop=true;
-  let started=false;
-  const startMusic=()=>{
-    if(started&&!audio.paused)return;
-    const attempt=audio.play();
-    if(attempt&&typeof attempt.then==='function'){
-      attempt.then(()=>{started=true;}).catch(()=>{});
-    }else{
-      started=true;
-    }
+  let manuallyPaused=false;
+  const paint=()=>{
+    button.textContent=audio.paused?'♫':'♪';
+    button.setAttribute('aria-label',audio.paused?'پخش موسیقی':'قطع موسیقی');
+    button.title=audio.paused?'پخش موسیقی':'قطع موسیقی';
+    button.style.opacity=audio.paused?'.65':'1';
   };
+  const startMusic=()=>{
+    if(manuallyPaused)return;
+    const attempt=audio.play();
+    if(attempt&&typeof attempt.catch==='function')attempt.catch(()=>{});
+  };
+  button.addEventListener('click',()=>{
+    if(audio.paused){
+      manuallyPaused=false;
+      startMusic();
+    }else{
+      manuallyPaused=true;
+      audio.pause();
+    }
+    paint();
+  });
+  audio.addEventListener('play',paint);
+  audio.addEventListener('pause',paint);
+  // Try audible autoplay immediately. If browser policy blocks it, retry after
+  // the visitor's first interaction with the page (unless they paused it).
   if(document.readyState==='loading'){
     document.addEventListener('DOMContentLoaded',startMusic,{once:true});
   }else{
     startMusic();
   }
-  // Browsers may block audible autoplay. Resume on the visitor's first normal interaction,
-  // without showing any play/stop controls.
   ['pointerdown','touchstart','keydown'].forEach(eventName=>{
     document.addEventListener(eventName,startMusic,{once:true,passive:true});
   });
   window.addEventListener('pageshow',startMusic);
-  document.addEventListener('visibilitychange',()=>{
-    if(!document.hidden)startMusic();
-  });
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)startMusic();});
+  paint();
 })();
 </script>
 </body></html>
