@@ -61,40 +61,45 @@ document.getElementById('consultForm').addEventListener('submit',e=>{
 });
 </script>
 
-<!-- BANAGARAN ambient music player -->
+<!-- BANAGARAN hidden music menu -->
 <audio id="bgMusic" autoplay loop preload="auto" playsinline>
   <source src="https://raw.githubusercontent.com/mossioo1/Mossio_0c/main/assets/audio/the_mountain-cinematic-ambient-158054.mp3" type="audio/mpeg">
 </audio>
-<div id="musicDock" style="position:fixed;z-index:30;bottom:18px;left:18px;display:flex;align-items:center;gap:10px;padding:9px 13px;border:1px solid rgba(177,145,255,.42);border-radius:40px;background:rgba(12,11,24,.92);box-shadow:0 8px 30px #0008;backdrop-filter:blur(12px);direction:rtl;color:#eee8ff;font:11px Vazirmatn,Tahoma,sans-serif">
-  <button id="musicToggle" type="button" aria-label="پخش موسیقی" style="width:34px;height:34px;border:1px solid #9875ed;border-radius:50%;background:#6d45dc;color:white;cursor:pointer;font-size:15px">▶</button>
-  <span id="musicLabel">موسیقی بناگران</span>
-  <span aria-hidden="true" style="color:#b99bff;font-size:10px">REPEAT ∞</span>
+<div id="musicDock" style="position:fixed;z-index:30;bottom:18px;left:18px;direction:rtl;font-family:Vazirmatn,Tahoma,sans-serif">
+  <div id="musicMenu" hidden style="position:absolute;bottom:54px;left:0;min-width:176px;padding:13px;border:1px solid rgba(177,145,255,.42);border-radius:13px;background:rgba(12,11,24,.96);box-shadow:0 8px 30px #0009;backdrop-filter:blur(12px);color:#eee8ff">
+    <div style="font-size:11px;color:#cbb8ff;margin:0 0 10px">تنظیمات موسیقی</div>
+    <button id="musicToggle" type="button" style="width:100%;padding:9px 11px;border:1px solid #8061ca;border-radius:8px;background:#241b3d;color:white;cursor:pointer;font:11px Vazirmatn,Tahoma,sans-serif">توقف موسیقی</button>
+    <div style="margin-top:9px;text-align:center;color:#b99bff;font-size:10px">تکرار خودکار روشن است · ∞</div>
+  </div>
+  <button id="musicMenuButton" type="button" aria-label="باز کردن منوی مخفی موسیقی" aria-expanded="false" style="width:40px;height:40px;border:1px solid rgba(177,145,255,.55);border-radius:50%;background:rgba(18,15,34,.95);color:#d8c5ff;box-shadow:0 5px 20px #0008;cursor:pointer;font-size:17px">♫</button>
 </div>
 <script>
 (()=> {
  const audio=document.getElementById('bgMusic');
+ const menu=document.getElementById('musicMenu');
+ const menuButton=document.getElementById('musicMenuButton');
  const toggle=document.getElementById('musicToggle');
- const label=document.getElementById('musicLabel');
- if(!audio||!toggle)return;
+ if(!audio||!menu||!menuButton||!toggle)return;
  audio.loop=true;
- const paint=playing=>{
-   toggle.textContent=playing?'Ⅱ':'▶';
-   toggle.setAttribute('aria-label',playing?'توقف موسیقی':'پخش موسیقی');
-   label.textContent=playing?'موسیقی بناگران':'پخش موسیقی بناگران';
- };
+ const paint=()=>{toggle.textContent=audio.paused?'پخش موسیقی':'توقف موسیقی';};
  const attempt=audio.play();
- if(attempt&&typeof attempt.then==='function'){
-   attempt.then(()=>paint(true)).catch(()=>{paint(false);label.textContent='برای پخش موسیقی لمس کنید';});
- }
- toggle.addEventListener('click',async()=>{
-   if(audio.paused){try{await audio.play();paint(true);}catch(e){label.textContent='پخش موسیقی در دسترس نیست';}}
-   else{audio.pause();paint(false);}
+ if(attempt&&typeof attempt.then==='function')attempt.then(paint).catch(paint);
+ menuButton.addEventListener('click',()=>{
+   menu.hidden=!menu.hidden;
+   menuButton.setAttribute('aria-expanded',String(!menu.hidden));
  });
- audio.addEventListener('play',()=>paint(true));
- audio.addEventListener('pause',()=>paint(false));
+ toggle.addEventListener('click',async()=>{
+   if(audio.paused){try{await audio.play();}catch(e){}}
+   else audio.pause();
+   paint();
+ });
+ audio.addEventListener('play',paint);
+ audio.addEventListener('pause',paint);
+ document.addEventListener('click',e=>{
+   if(!e.target.closest('#musicDock')){menu.hidden=true;menuButton.setAttribute('aria-expanded','false');}
+ });
 })();
 </script>
-
 </body></html>
 <!-- Cloudflare Pages: initial production deployment trigger -->
 
