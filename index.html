@@ -70,16 +70,30 @@ document.getElementById('consultForm').addEventListener('submit',e=>{
   const audio=document.getElementById('bgMusic');
   if(!audio)return;
   audio.loop=true;
+  let started=false;
   const startMusic=()=>{
+    if(started&&!audio.paused)return;
     const attempt=audio.play();
-    if(attempt&&typeof attempt.catch==='function')attempt.catch(()=>{});
+    if(attempt&&typeof attempt.then==='function'){
+      attempt.then(()=>{started=true;}).catch(()=>{});
+    }else{
+      started=true;
+    }
   };
   if(document.readyState==='loading'){
     document.addEventListener('DOMContentLoaded',startMusic,{once:true});
   }else{
     startMusic();
   }
+  // Browsers may block audible autoplay. Resume on the visitor's first normal interaction,
+  // without showing any play/stop controls.
+  ['pointerdown','touchstart','keydown'].forEach(eventName=>{
+    document.addEventListener(eventName,startMusic,{once:true,passive:true});
+  });
   window.addEventListener('pageshow',startMusic);
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden)startMusic();
+  });
 })();
 </script>
 </body></html>
