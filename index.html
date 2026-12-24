@@ -60,6 +60,41 @@ document.getElementById('consultForm').addEventListener('submit',e=>{
  window.location.href='https://wa.me/989124983782?text='+msg;
 });
 </script>
+
+<!-- BANAGARAN ambient music player -->
+<audio id="bgMusic" autoplay loop preload="auto" playsinline>
+  <source src="https://raw.githubusercontent.com/mossioo1/Mossio_0c/main/assets/audio/the_mountain-cinematic-ambient-158054.mp3" type="audio/mpeg">
+</audio>
+<div id="musicDock" style="position:fixed;z-index:30;bottom:18px;left:18px;display:flex;align-items:center;gap:10px;padding:9px 13px;border:1px solid rgba(177,145,255,.42);border-radius:40px;background:rgba(12,11,24,.92);box-shadow:0 8px 30px #0008;backdrop-filter:blur(12px);direction:rtl;color:#eee8ff;font:11px Vazirmatn,Tahoma,sans-serif">
+  <button id="musicToggle" type="button" aria-label="پخش موسیقی" style="width:34px;height:34px;border:1px solid #9875ed;border-radius:50%;background:#6d45dc;color:white;cursor:pointer;font-size:15px">▶</button>
+  <span id="musicLabel">موسیقی بناگران</span>
+  <span aria-hidden="true" style="color:#b99bff;font-size:10px">REPEAT ∞</span>
+</div>
+<script>
+(()=> {
+ const audio=document.getElementById('bgMusic');
+ const toggle=document.getElementById('musicToggle');
+ const label=document.getElementById('musicLabel');
+ if(!audio||!toggle)return;
+ audio.loop=true;
+ const paint=playing=>{
+   toggle.textContent=playing?'Ⅱ':'▶';
+   toggle.setAttribute('aria-label',playing?'توقف موسیقی':'پخش موسیقی');
+   label.textContent=playing?'موسیقی بناگران':'پخش موسیقی بناگران';
+ };
+ const attempt=audio.play();
+ if(attempt&&typeof attempt.then==='function'){
+   attempt.then(()=>paint(true)).catch(()=>{paint(false);label.textContent='برای پخش موسیقی لمس کنید';});
+ }
+ toggle.addEventListener('click',async()=>{
+   if(audio.paused){try{await audio.play();paint(true);}catch(e){label.textContent='پخش موسیقی در دسترس نیست';}}
+   else{audio.pause();paint(false);}
+ });
+ audio.addEventListener('play',()=>paint(true));
+ audio.addEventListener('pause',()=>paint(false));
+})();
+</script>
+
 </body></html>
 <!-- Cloudflare Pages: initial production deployment trigger -->
 
